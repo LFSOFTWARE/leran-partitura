@@ -75,6 +75,27 @@ function compassoExemplo(formula, figs) {
     h('button', { class: 'btn mini-btn', onclick: () => agendarRitmo(figs.flat(), 80, { contagem: tempos, tempos: tempos * figs.length }) }, `🔊 Ouvir ${formula}`));
 }
 
+function exemploBarras() {
+  const box = h('div', { class: 'pauta-box exemplo' });
+  setTimeout(() => {
+    const W = 520, H = 130;
+    const { ctx, svg } = novoSvg(box, W, H, 600);
+    const tipos = [['Barra simples', VF.Barline.type.SINGLE], ['Barra dupla', VF.Barline.type.DOUBLE], ['Barra final', VF.Barline.type.END]];
+    let x = 5;
+    tipos.forEach(([nome, tipo], i) => {
+      const w = i === 0 ? 190 : 160;
+      const st = new VF.Stave(x, 0, w);
+      if (i === 0) st.addClef('treble');
+      st.setEndBarType(tipo);
+      st.setContext(ctx).draw();
+      VF.Formatter.FormatAndDraw(ctx, st, [mkNote({ keys: ['c/5'], dur: 'h' }), mkNote({ keys: ['a/4'], dur: 'h' })]);
+      svgTexto(svg, x + w - 8, 118, nome, { class: 'mini-rot', 'text-anchor': 'end' });
+      x += w;
+    });
+  }, 0);
+  return box;
+}
+
 function tabelaFiguras() {
   const ids = [['w', 'wr'], ['h', 'hr'], ['q', 'qr'], ['8', '8r'], ['16', '16r']];
   const tb = h('table', { class: 'tabela-figuras' },
@@ -176,7 +197,13 @@ const LICOES = {
       secao('4. Ponto de aumento',
         p('Um <b>ponto</b> ao lado da figura aumenta a <b>metade</b> do seu valor. Mínima pontuada = 2 + 1 = <b>3 tempos</b>. Semínima pontuada = 1 + ½ = <b>1 tempo e meio</b>.'),
         compassoExemplo('3/4', [['hd'], ['qd', '8', 'q']])),
-      secao('5. Andamento',
+      secao('5. Colcheias agrupadas e contratempo',
+        p('Colcheias vizinhas são unidas por uma <b>barra</b> (em vez de bandeirinhas) para mostrar os tempos: duas colcheias = 1 tempo. Quando uma <b>pausa de colcheia</b> vem antes da colcheia, o som cai <b>entre</b> os tempos — é o <b>contratempo</b>. Conte "1 <b>e</b> 2 <b>e</b>" e toque no "e".'),
+        compassoExemplo('4/4', [['8', '8', '8', '8', '8', '8', '8', '8'], ['8r', '8', '8r', '8', '8r', '8', '8r', '8']])),
+      secao('6. Barras de compasso',
+        p('A <b>barra simples</b> separa os compassos; a <b>barra dupla</b> separa partes da música; a <b>barra final</b> (fina + grossa) mostra que a música acabou.'),
+        exemploBarras()),
+      secao('7. Andamento',
         p('O <b>andamento</b> é a velocidade do pulso, medida em <b>BPM</b> (batidas por minuto). Os músicos usam termos em italiano:'),
         tabelaAndamentos())
     ];

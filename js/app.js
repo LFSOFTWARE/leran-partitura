@@ -18,6 +18,11 @@ const MODULOS = {
     desc: 'Figuras, pausas, compassos, ponto de aumento e andamento.',
     jogos: ['figuras', 'completar', 'bater', 'formula', 'ouvir', 'andamento']
   },
+  musicas: {
+    titulo: 'Músicas', cor: '#db2777',
+    desc: 'Toque músicas de verdade na grande pauta: Brilha Brilha Estrelinha, Ode à Alegria e a Pequena Serenata de Mozart.',
+    jogos: ['acompanhar', 'lerMusica', 'tocarMusica', 'dedos']
+  },
   misto: {
     titulo: 'Desafio Misto', cor: '#059669',
     desc: 'Clave de Sol e de Fá misturadas, como na grande pauta do piano.',
@@ -43,7 +48,7 @@ function estrelasHtml(n, max = 3) {
   return '<span class="estrelas">' + '★'.repeat(n) + '<span class="vazia">' + '★'.repeat(max - n) + '</span></span>';
 }
 function maxEstrelasModulo(id) {
-  return MODULOS[id].jogos.reduce((s, j) => s + JOGOS[j].niveis(id).length * 3, 0);
+  return MODULOS[id].jogos.reduce((s, j) => s + (JOGOS[j].semEstrelas ? 0 : JOGOS[j].niveis(id).length * 3), 0);
 }
 
 /* ---------- tela inicial ---------- */
@@ -62,6 +67,8 @@ function telaInicio() {
       setTimeout(() => renderPauta(icone, { clef: m.clef, largura: 150, altura: 150, y: 20, maxW: 150, notas: [{ keys: [nota(m.passo).key], dur: 'w', color: m.cor }] }), 0);
     } else if (id === 'ritmo') {
       setTimeout(() => renderPauta(icone, { largura: 150, altura: 150, y: 20, maxW: 150, semBarras: true, beams: true, notas: [figNota('q'), figNota('8'), figNota('8')] }), 0);
+    } else if (id === 'musicas') {
+      icone.append(h('span', { class: 'emoji' }, '🎵'));
     } else {
       icone.append(h('span', { class: 'emoji' }, '🎹'));
     }
@@ -77,7 +84,8 @@ function telaInicio() {
         h('li', { html: '<b>Clave de Sol</b>: leia a lição e jogue "Dar nome às notas" no nível 1 (Dó3 a Sol3).' }),
         h('li', { html: '<b>Ritmo e Tempo</b>: aprenda as figuras e bata ritmos simples.' }),
         h('li', { html: 'Avance os níveis da clave de Sol e depois passe para a <b>Clave de Fá</b>.' }),
-        h('li', { html: 'Termine com o <b>Desafio Misto</b>, lendo as duas claves.' }))));
+        h('li', { html: 'Treine o <b>Desafio Misto</b>, lendo as duas claves.' }),
+        h('li', { html: 'Toque as <b>Músicas</b>: comece por Brilha Brilha Estrelinha e chegue à Pequena Serenata de Mozart.' }))));
 }
 
 /* ---------- tela de módulo ---------- */
@@ -92,7 +100,7 @@ function telaModulo(id) {
     niveis.forEach((nome, n) => {
       const pr = Progresso.get(`${id}:${jid}:${n}`);
       chips.append(h('a', { class: 'nivel' + (pr.stars ? ' feito' : ''), href: `#/j/${id}/${jid}/${n}`, title: nome },
-        h('b', {}, `Nível ${n + 1}`), h('small', {}, nome), h('span', { html: estrelasHtml(pr.stars) })));
+        h('b', {}, j.semEstrelas ? nome : `Nível ${n + 1}`), j.semEstrelas ? null : h('small', {}, nome), j.semEstrelas ? h('small', {}, '▶ abrir') : h('span', { html: estrelasHtml(pr.stars) })));
     });
     lista.append(h('div', { class: 'jogo-card' },
       h('div', { class: 'jogo-cab' }, h('span', { class: 'jogo-icone' }, j.icone), h('div', {}, h('h3', {}, j.titulo), h('p', {}, j.desc))),
@@ -135,7 +143,7 @@ function telaJogo(mod, jid, nivel) {
     h('div', { class: 'jogo-topo' },
       h('a', { href: `#/m/${mod}`, class: 'voltar' }, '← ' + m.titulo),
       h('h1', {}, j.icone + ' ' + j.titulo),
-      h('span', { class: 'nivel-tag' }, `Nível ${nivel + 1} · ${niveis[nivel]}`)),
+      h('span', { class: 'nivel-tag' }, j.semEstrelas ? niveis[nivel] : `Nível ${nivel + 1} · ${niveis[nivel]}`)),
     info, area));
 
   const J = {

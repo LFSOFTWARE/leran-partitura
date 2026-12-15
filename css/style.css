@@ -247,3 +247,28 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .4em; }
   .tela-jogo { padding: 10px; }
   .nome-carta { font-size: 1.2rem; }
 }
+
+/* músicas */
+.musica-cab { text-align: center; margin: 4px 0 8px; }
+.musica-cab h2 { color: var(--cor); font-size: 1.3rem; margin: 0; }
+.musica-cab .autor { color: var(--suave); margin: 2px 0 6px; font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.chip { background: #fdf2f8; color: #9d174d; border: 1px solid #fbcfe8; border-radius: 99px; padding: 2px 10px; font-size: .78rem; font-weight: 600; }
+.controles { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; margin: 10px 0; }
+.controles select { font: inherit; padding: 8px; border-radius: 10px; border: 2px solid var(--borda); }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-size: .92rem; cursor: pointer; user-select: none; }
+.partitura-scroll { max-height: 62vh; overflow-y: auto; border: 1px solid var(--borda); border-radius: 12px; padding: 6px; background: #fff; }
+.partitura-scroll.baixa { max-height: 46vh; }
+.pauta-box svg text.rotulo-musica, .partitura-scroll svg text.rotulo-musica { font: 600 12px system-ui, sans-serif; fill: #9d174d; }
+svg text.rotulo-musica.ok { fill: var(--verde) !important; }
+svg text.rotulo-musica.erro { fill: var(--vermelho) !important; }
+svg text.dedo { font: 700 12px system-ui, sans-serif; fill: var(--tinta); }
+svg text.num-compasso { font: 600 11px system-ui, sans-serif; fill: var(--cor); }
+svg rect.cursor-musica { fill: rgba(37, 99, 235, .13); transition: x .08s, y .08s; pointer-events: none; }
+.piano .dica-tecla { background: #bfdbfe; }
+.botoes-notas.cinco { grid-template-columns: repeat(5, 1fr); max-width: 520px; }
+.botoes-notas.cinco small { display: block; font-size: .68rem; font-weight: 500; color: var(--suave); }
+.mao { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 120px; margin: 4px auto 0; position: relative; width: 210px; padding-bottom: 26px; }
+.dedo-bar { width: 32px; background: #fde68a; border: 2px solid #d97706; border-radius: 16px 16px 6px 6px; display: flex; align-items: flex-start; justify-content: center; padding-top: 4px; font-weight: 800; color: #92400e; }
+.dedo-bar.ativo { background: var(--verde); border-color: #166534; color: #fff; }
+.palma { position: absolute; bottom: 0; left: 10px; right: 10px; height: 30px; background: #fde68a; border: 2px solid #d97706; border-radius: 6px 6px 20px 20px; text-align: center; font-size: .75rem; color: #92400e; line-height: 26px; }

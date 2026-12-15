@@ -11,6 +11,7 @@ Nomenclatura brasileira: **Dó3 = Dó central** do piano.
 | **Clave de Sol** | pauta, clave, notas Dó3–Sol3, pauta inteira, truques (Mi-Sol-Si-Ré-Fá / Fá-Lá-Dó-Mi), linhas suplementares | Dar nome às notas · Contra o relógio · Toque no teclado · Onde fica a nota? · Jogo da memória |
 | **Clave de Fá** | clave na 4ª linha (Fá2), pauta inteira, truques (Sol-Si-Ré-Fá-Lá / Lá-Dó-Mi-Sol), Dó central na grande pauta | os mesmos 5 jogos, na clave de Fá |
 | **Ritmo e Tempo** | pulso, figuras e pausas, compasso 2/4 · 3/4 · 4/4, ponto de aumento, andamento (BPM) | Figuras e valores · Complete o compasso · Bata o ritmo · Qual é o compasso? · Ouça e escolha · Qual é o andamento? |
+| **Músicas** | grande pauta, sistema, números de compasso, dedilhado, contratempo, barra final, como estudar | Ouvir e acompanhar · Leia a música · Toque a música · Qual dedo? — com Brilha Brilha Estrelinha, Ode à Alegria e Pequena Serenata (Mozart) |
 | **Desafio Misto** | grande pauta | os 5 jogos de notas com as duas claves misturadas |
 
 Cada jogo tem 3 ou 4 níveis (ex.: Clave de Sol nível 1 = Dó3 a Sol3, como no caderno de leitura). As estrelas ficam salvas no navegador (localStorage).
