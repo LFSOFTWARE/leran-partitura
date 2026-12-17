@@ -64,7 +64,12 @@ const MUSICAS_FONTE = [
 
 // Arranjo local (não versionado): js/local/arranjos.js pode trocar uma música da lista
 // por uma transcrição pessoal. Só é carregado quando o site roda no próprio computador.
-(window.ARRANJOS_LOCAIS || []).forEach(a => {
+// Arranjo protegido: depois de desbloqueado com a senha, fica guardado neste navegador.
+const CHAVE_ARRANJOS = 'aprenda-partitura-arranjos';
+function arranjosDesbloqueados() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_ARRANJOS)) || []; } catch (e) { return []; }
+}
+[...arranjosDesbloqueados(), ...(window.ARRANJOS_LOCAIS || [])].forEach(a => {
   const i = MUSICAS_FONTE.findIndex(f => f.id === a.id);
   if (i >= 0) MUSICAS_FONTE[i] = a; else MUSICAS_FONTE.push(a);
 });
@@ -87,6 +92,47 @@ const MUSICAS = MUSICAS_FONTE.map(f => {
   m.sequencia = [...m.md.flat(), ...m.me.flat()].filter(n => !n.rest).sort((a, b) => a.t - b.t || (a.mao === 'md' ? -1 : 1));
   return m;
 });
+
+async function abrirArranjo(senha) {
+  const c = window.ARRANJOS_CIFRADOS;
+  const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  const chave = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(c.salt), iterations: c.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(c.iv) }, chave, b64(c.dados)));
+  return JSON.parse(txt);
+}
+
+// cartão na página do módulo: desbloquear / bloquear o arranjo protegido
+function cartaoArranjo() {
+  const c = window.ARRANJOS_CIFRADOS;
+  if (!c || !window.crypto || !crypto.subtle) return null;
+  if (arranjosDesbloqueados().length) {
+    return h('div', { class: 'cadeado aberto' },
+      h('span', { class: 'jogo-icone' }, '🔓'),
+      h('div', {}, h('h3', {}, c.titulo), h('p', {}, 'Desbloqueado neste navegador: a Pequena Serenata usa o arranjo original.')),
+      h('button', { class: 'btn', onclick: () => { localStorage.removeItem(CHAVE_ARRANJOS); location.reload(); } }, 'Bloquear'));
+  }
+  const msg = h('p', { class: 'cadeado-msg' });
+  const inp = h('input', { type: 'password', placeholder: 'Senha', autocomplete: 'current-password' });
+  const btn = h('button', { class: 'btn primario', type: 'submit' }, 'Desbloquear');
+  const form = h('form', {
+    onsubmit: async e => {
+      e.preventDefault();
+      btn.disabled = true; msg.textContent = 'Conferindo…'; msg.className = 'cadeado-msg';
+      try {
+        const arr = await abrirArranjo(inp.value);
+        localStorage.setItem(CHAVE_ARRANJOS, JSON.stringify(arr));
+        location.reload();
+      } catch (err) {
+        msg.textContent = 'Senha incorreta.'; msg.className = 'cadeado-msg erro'; btn.disabled = false; inp.select();
+      }
+    }
+  }, inp, btn);
+  return h('div', { class: 'cadeado' },
+    h('span', { class: 'jogo-icone' }, '🔒'),
+    h('div', {}, h('h3', {}, c.titulo), h('p', {}, 'Arranjo protegido por senha. Desbloqueie para usar a partitura idêntica à original.'), form, msg));
+}
 
 /* ---------- desenho da grande pauta ---------- */
 const ALT_SISTEMA = 262;

@@ -272,3 +272,14 @@ svg rect.cursor-musica { fill: rgba(37, 99, 235, .13); transition: x .08s, y .08
 .dedo-bar { width: 32px; background: #fde68a; border: 2px solid #d97706; border-radius: 16px 16px 6px 6px; display: flex; align-items: flex-start; justify-content: center; padding-top: 4px; font-weight: 800; color: #92400e; }
 .dedo-bar.ativo { background: var(--verde); border-color: #166534; color: #fff; }
 .palma { position: absolute; bottom: 0; left: 10px; right: 10px; height: 30px; background: #fde68a; border: 2px solid #d97706; border-radius: 6px 6px 20px 20px; text-align: center; font-size: .75rem; color: #92400e; line-height: 26px; }
+
+/* arranjo protegido */
+.cadeado { display: flex; gap: 14px; align-items: center; background: #fff; border: 2px dashed #f9a8d4; border-radius: 16px; padding: 14px 18px; margin: 14px 0; }
+.cadeado.aberto { border-style: solid; border-color: #86efac; }
+.cadeado h3 { margin: 0 0 2px; font-size: 1.02rem; }
+.cadeado p { margin: 0 0 8px; color: var(--suave); font-size: .9rem; }
+.cadeado > div { flex: 1; }
+.cadeado form { display: flex; gap: 8px; flex-wrap: wrap; }
+.cadeado input { font: inherit; padding: 8px 12px; border: 2px solid var(--borda); border-radius: 10px; min-width: 160px; }
+.cadeado-msg { min-height: 1em; margin: 6px 0 0 !important; }
+.cadeado-msg.erro { color: var(--vermelho) !important; font-weight: 600; }

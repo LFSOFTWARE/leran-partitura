@@ -21,7 +21,8 @@ const MODULOS = {
   musicas: {
     titulo: 'Músicas', cor: '#db2777',
     desc: 'Toque músicas de verdade na grande pauta: Brilha Brilha Estrelinha, Ode à Alegria e a Pequena Serenata de Mozart.',
-    jogos: ['acompanhar', 'lerMusica', 'tocarMusica', 'dedos']
+    jogos: ['acompanhar', 'lerMusica', 'tocarMusica', 'dedos'],
+    extra: () => cartaoArranjo()
   },
   misto: {
     titulo: 'Desafio Misto', cor: '#059669',
@@ -114,6 +115,7 @@ function telaModulo(id) {
     h('a', { class: 'licao-card', href: `#/licao/${id}`, style: { '--cor': m.cor } },
       h('span', { class: 'jogo-icone' }, '📖'),
       h('div', {}, h('h3', {}, 'Aprender (lição)'), h('p', {}, 'Comece aqui: explicação curta com exemplos que você pode ouvir.'))),
+    m.extra ? m.extra() : null,
     h('h2', { class: 'subtitulo' }, 'Mini-games'),
     lista);
 }
