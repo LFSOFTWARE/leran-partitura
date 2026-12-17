@@ -9,13 +9,14 @@
 const DUR_V = { w: 4, h: 2, q: 1, '8': 0.5, '16': 0.25 };
 
 function lerToken(t) {
-  const [n, d] = t.split(':');
+  const [tok, dedo] = t.split('@');           // "c4:q@1" = dedo 1
+  const [n, d] = tok.split(':');
   const dots = d.endsWith('d') ? 1 : 0;
   const dur = dots ? d.slice(0, -1) : d;
   const v = DUR_V[dur] * (dots ? 1.5 : 1);
   if (n === 'r') return { rest: true, dur, dots, v };
   const letra = n[0], oct = parseInt(n.slice(1), 10);
-  return Object.assign(nota(oct * 7 + LETRAS.indexOf(letra)), { dur, dots, v });
+  return Object.assign(nota(oct * 7 + LETRAS.indexOf(letra)), { dur, dots, v, dedo: dedo ? +dedo : null });
 }
 
 const MUSICAS_FONTE = [
@@ -61,6 +62,13 @@ const MUSICAS_FONTE = [
   }
 ];
 
+// Arranjo local (não versionado): js/local/arranjos.js pode trocar uma música da lista
+// por uma transcrição pessoal. Só é carregado quando o site roda no próprio computador.
+(window.ARRANJOS_LOCAIS || []).forEach(a => {
+  const i = MUSICAS_FONTE.findIndex(f => f.id === a.id);
+  if (i >= 0) MUSICAS_FONTE[i] = a; else MUSICAS_FONTE.push(a);
+});
+
 const MUSICAS = MUSICAS_FONTE.map(f => {
   const m = Object.assign({}, f);
   m.tempos = parseInt(f.formula, 10);
@@ -75,6 +83,7 @@ const MUSICAS = MUSICAS_FONTE.map(f => {
     if (total !== m.tempos * m[mao].length) console.warn(`Compassos incompletos em ${m.id}/${mao}: ${total}`);
   });
   // todas as notas (sem pausas) em ordem de tempo; mão direita primeiro quando simultâneas
+  m.temDedos = !!m.dedosMD || [...m.md.flat(), ...m.me.flat()].some(n => n.dedo);
   m.sequencia = [...m.md.flat(), ...m.me.flat()].filter(n => !n.rest).sort((a, b) => a.t - b.t || (a.mao === 'md' ? -1 : 1));
   return m;
 });
@@ -111,13 +120,16 @@ function renderMusica(el, m, op = {}) {
       new VF.StaveConnector(sT, sB).setType(c === nComp - 1 ? VF.StaveConnector.type.BOLD_DOUBLE_RIGHT : VF.StaveConnector.type.SINGLE_RIGHT).setContext(ctx).draw();
 
       const fazer = (mao, clef) => m[mao][c].map(n => ({
-        n, sn: mkNote({ keys: n.rest ? null : [n.key], dur: n.dur, dots: n.dots, rest: n.rest, clef, color: op.cor ? op.cor(n) : null })
+        n, sn: (n.rest && n.dur === 'w')
+          ? new VF.StaveNote({ keys: [clef === 'bass' ? 'd/3' : 'b/4'], duration: 'wr', clef, align_center: true })
+          : mkNote({ keys: n.rest ? null : [n.key], dur: n.dur, dots: n.dots, rest: n.rest, clef, color: op.cor ? op.cor(n) : null })
       }));
       const aT = fazer('md', 'treble'), aB = fazer('me', 'bass');
       const voz = arr => new VF.Voice({ num_beats: m.tempos, beat_value: 4 }).setMode(VF.Voice.Mode.SOFT).addTickables(arr.map(a => a.sn));
       const vT = voz(aT), vB = voz(aB);
       const grupos = VF.Beam.getDefaultBeamGroups(m.formula);
-      const beams = [aT, aB].flatMap(arr => VF.Beam.generateBeams(arr.map(a => a.sn).filter(s => s instanceof VF.StaveNote && !s.isRest()), { groups: grupos }));
+      // pausas entram na lista para quebrar as barras (colcheia isolada fica com bandeirola)
+      const beams = [aT, aB].flatMap(arr => VF.Beam.generateBeams(arr.map(a => a.sn), { groups: grupos, beam_rests: false }));
       new VF.Formatter().joinVoices([vT]).joinVoices([vB]).formatToStave([vT, vB], sT);
       vT.draw(ctx, sT); vB.draw(ctx, sB);
       beams.forEach(b => b.setContext(ctx).draw());
@@ -131,9 +143,10 @@ function renderMusica(el, m, op = {}) {
     if (n.rest) return;
     const p = pos[mao][n.k];
     const rot = op.rotulo ? op.rotulo(n) : (op.nomes ? { txt: n.nome.toLowerCase(), cls: '' } : null);
-    if (rot) svgTexto(svg, p.x, p.y0 + (mao === 'md' ? 128 : 236), rot.txt, { class: 'rotulo-musica ' + (rot.cls || '') });
+    if (rot) svgTexto(svg, p.x, p.y0 + (mao === 'md' || m.nomesNoMeio ? 128 : 236), rot.txt, { class: 'rotulo-musica ' + (rot.cls || '') });
     const fd = mao === 'md' ? m.dedosMD : m.dedosME;
-    if (op.dedos && fd) svgTexto(svg, p.x, p.y0 + (mao === 'md' ? 34 : 120), fd(n.step), { class: 'dedo' });
+    const dedo = n.dedo || (fd ? fd(n.step) : null);
+    if (op.dedos && dedo) svgTexto(svg, p.x, p.y0 + (mao === 'md' ? 34 : (m.nomesNoMeio ? 238 : 120)), dedo, { class: 'dedo' });
   }));
   const cursor = svgEl(svg, 'rect', { class: 'cursor-musica', x: -100, y: 0, width: 26, height: 232, rx: 7 });
   return {
@@ -159,7 +172,7 @@ function rolarPara(box, r, p) {
 function cabecalhoMusica(m) {
   return h('div', { class: 'musica-cab' },
     h('h2', {}, m.titulo),
-    h('p', { class: 'autor' }, m.autor + ' · arranjo simplificado'),
+    h('p', { class: 'autor' }, m.autor + ' · ' + (m.arranjo || 'arranjo simplificado')),
     h('div', { class: 'chips' }, m.conceitos.map(c => h('span', { class: 'chip' }, c))));
 }
 
@@ -173,7 +186,7 @@ JOGOS.acompanhar = {
   iniciar(J) {
     const m = MUSICAS[J.nivel];
     let timers = [], tocando = false, r = null;
-    const opt = { md: true, me: true, vel: 1, nomes: false, dedos: !!m.dedosMD };
+    const opt = { md: true, me: true, vel: 1, nomes: !!m.nomesNoMeio, dedos: m.temDedos };
     const box = h('div', { class: 'partitura-scroll' });
     const btn = h('button', { class: 'btn primario', onclick: () => tocando ? parar() : tocar() }, '▶ Tocar');
     const chk = (rot, chave) => h('label', { class: 'chk' },
@@ -182,7 +195,7 @@ JOGOS.acompanhar = {
       [['0.5', 'Bem devagar'], ['0.75', 'Devagar'], ['1', 'Normal']].map(([v, t]) => h('option', { value: v, selected: v === '1' ? true : null }, t)));
     J.el.append(cabecalhoMusica(m),
       h('div', { class: 'controles' }, btn, chk('Mão direita', 'md'), chk('Mão esquerda', 'me'), vel,
-        chk('Nomes das notas', 'nomes'), m.dedosMD ? chk('Dedilhado', 'dedos') : null),
+        chk('Nomes das notas', 'nomes'), m.temDedos ? chk('Dedilhado', 'dedos') : null),
       box, h('p', { class: 'dica' }, 'Clique numa nota para ouvi-la. Dica: estude mãos separadas, devagar, e só depois junte.'));
     J.info(`${m.md.length} compassos · ${m.formula} · ♩ = ${m.bpm}`);
     function desenhar() {
