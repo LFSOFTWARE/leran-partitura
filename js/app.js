@@ -24,6 +24,11 @@ const MODULOS = {
     jogos: ['acompanhar', 'lerMusica', 'tocarMusica', 'dedos'],
     extra: () => cartaoArranjo()
   },
+  acordes: {
+    titulo: 'Acordes', cor: '#0d9488',
+    desc: 'Acordes maiores e menores de Dó a Si: na pauta, no teclado, nas cifras e no ouvido.',
+    jogos: ['qualAcorde', 'montarAcorde', 'maiorMenor', 'cifras']
+  },
   misto: {
     titulo: 'Desafio Misto', cor: '#059669',
     desc: 'Clave de Sol e de Fá misturadas, como na grande pauta do piano.',
@@ -70,6 +75,8 @@ function telaInicio() {
       setTimeout(() => renderPauta(icone, { largura: 150, altura: 150, y: 20, maxW: 150, semBarras: true, beams: true, notas: [figNota('q'), figNota('8'), figNota('8')] }), 0);
     } else if (id === 'musicas') {
       icone.append(h('span', { class: 'emoji' }, '🎵'));
+    } else if (id === 'acordes') {
+      setTimeout(() => pautaAcordes(icone, [ACORDES_M[0]], { largura: 150, maxW: 150, semBarra: true }), 0);
     } else {
       icone.append(h('span', { class: 'emoji' }, '🎹'));
     }
@@ -86,6 +93,7 @@ function telaInicio() {
         h('li', { html: '<b>Ritmo e Tempo</b>: aprenda as figuras e bata ritmos simples.' }),
         h('li', { html: 'Avance os níveis da clave de Sol e depois passe para a <b>Clave de Fá</b>.' }),
         h('li', { html: 'Treine o <b>Desafio Misto</b>, lendo as duas claves.' }),
+        h('li', { html: 'Aprenda os <b>Acordes</b> de Dó a Si: monte no teclado e reconheça maior × menor pelo ouvido.' }),
         h('li', { html: 'Toque as <b>Músicas</b>: comece por Brilha Brilha Estrelinha e chegue à Pequena Serenata de Mozart.' }))));
 }
 

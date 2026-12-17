@@ -283,3 +283,26 @@ svg rect.cursor-musica { fill: rgba(37, 99, 235, .13); transition: x .08s, y .08
 .cadeado input { font: inherit; padding: 8px 12px; border: 2px solid var(--borda); border-radius: 10px; min-width: 160px; }
 .cadeado-msg { min-height: 1em; margin: 6px 0 0 !important; }
 .cadeado-msg.erro { color: var(--vermelho) !important; font-weight: 600; }
+
+/* acordes */
+.piano .sel { background: #93c5fd !important; }
+.piano .preta.sel { background: #2563eb !important; }
+.piano.mini { height: 46px; max-width: 170px; margin: 4px auto; pointer-events: none; }
+.piano.mini .branca { border-radius: 0 0 3px 3px; }
+.piano.mini .on { background: #5eead4 !important; }
+.piano.mini .preta.on { background: #0d9488 !important; }
+.grade-acordes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.cartao-acorde { font: inherit; background: #fff; border: 2px solid var(--borda); border-radius: 14px; padding: 10px 8px 8px; cursor: pointer; text-align: center; }
+.cartao-acorde:hover { border-color: #0d9488; }
+.cartao-acorde .cifra { font-size: 1.6rem; font-weight: 800; color: #0d9488; line-height: 1; }
+.cartao-acorde .nome-acorde { font-weight: 600; font-size: .9rem; }
+.cartao-acorde .notas-acorde { font-size: .85rem; margin-top: 2px; }
+.cartao-acorde small { color: var(--suave); font-size: .72rem; }
+.mini-acorde { margin: 0 auto; padding: 0; border: 0; box-shadow: none; max-width: 170px; }
+.tabela-cifras { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 520px; margin: 8px 0; }
+.tabela-cifras div { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; text-align: center; padding: 6px 2px; }
+.tabela-cifras b { display: block; font-size: 1.3rem; color: #0f766e; }
+.tabela-cifras span { font-size: .8rem; }
+.cifra-grande { font-size: 2.6rem; font-weight: 800; color: var(--cor); margin-right: 8px; vertical-align: middle; }
+.cifra-op { display: block; font-size: 1.3rem; }
+.btn-opcao small { display: block; font-size: .75rem; color: var(--suave); }
